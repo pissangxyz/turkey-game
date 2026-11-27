@@ -44,6 +44,7 @@ export function createTurkey() {
     },
     stumble() { t.hurtTimer = 0.9; },
     reset() {
+      t.x = 300; // shot presets may move the bird; a fresh run always starts here
       t.y = CONFIG.groundY; t.vy = 0; t.onGround = true;
       t.sliding = false; t.hiding = false; t.hurtTimer = 0; t.runPhase = 0;
     },

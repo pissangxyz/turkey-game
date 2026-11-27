@@ -28,6 +28,9 @@ export function applyShotPreset(world, query) {
     world.farmer.runPhase = 1.1; // mid-stride, not standing still
     world.turkey.runPhase = 0.9;
     world.turkey.y = 595; world.turkey.vy = -200; world.turkey.onGround = false;
+    // Landing dust under the jump + sparkles on the corn ahead.
+    world.particles.burst(300, 660, 'dust', 6);
+    world.particles.burst(700, 540, 'spark', 8);
     return 'play';
   }
   if (shot === 'kitchen') {
@@ -50,6 +53,8 @@ export function applyShotPreset(world, query) {
     world.farmer.runPhase = 1.3;
     world.turkey.runPhase = 0.7;
     world.turkey.sliding = true; world.turkey.slideTimer = 0.4;
+    // Corn sparkles so the pickup pops in the frame.
+    world.particles.burst(1060, 540, 'spark', 8);
     world.bannerText = '';
     world.bannerTimer = 0;
     return 'kitchen';
@@ -61,6 +66,17 @@ export function applyShotPreset(world, query) {
     world.score = 16240;
     world.corn = 14;
     world.stageIndex = 2;
+    // The bird stands at the forest gate it just reached (x ~880, gate ~980);
+    // the farmer searches far behind it, still looking.
+    world.turkey.x = 880;
+    world.turkey.runPhase = 0.4;
+    world.farmer.gap = 520; // fully left of the RUN AGAIN button, still looking
+    world.farmer.searching = true;
+    world.farmer.searchTimer = 99;
+    world.farmer.runPhase = 0.6;
+    // A few golden sparks where the turkey slipped through the gate.
+    world.particles.burst(920, 560, 'spark', 8);
+    world.particles.burst(880, 620, 'leaf', 5);
     world.bannerText = ''; // no stage banner ghosting through the end screen
     world.bannerTimer = 0;
     return 'end';

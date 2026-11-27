@@ -6,6 +6,7 @@ import { createTurkey } from './turkey.js';
 import { createFarmer } from './farmer.js';
 import { spawnObstacle, updateObstacle, obstacleBox } from './obstacles.js';
 import { stageFor, stageBanner } from './stages.js';
+import { createParticles } from './particles.js';
 
 export function createWorld(audio, hud, callbacks) {
   const world = {
@@ -17,6 +18,7 @@ export function createWorld(audio, hud, callbacks) {
     stageIndex: 0, scroll: 0, speed: CONFIG.baseSpeed,
     spawnTimer: 1.0, bannerTimer: 0, bannerText: '',
     cleanStretch: 0, time: 0, invuln: 0,
+    particles: createParticles(),
     rng: makeRandom(1),
     seed: 1,
   };
@@ -37,6 +39,7 @@ export function createWorld(audio, hud, callbacks) {
     world.score = 0; world.distanceM = 0; world.lives = CONFIG.startLives; world.corn = 0;
     world.stageIndex = 0; world.scroll = 0; world.speed = CONFIG.baseSpeed;
     world.spawnTimer = 1.2; world.cleanStretch = 0; world.invuln = 0;
+    world.particles.list = [];
     world.bannerText = stageBanner(0);
     world.bannerTimer = 2.2;
   }
@@ -67,6 +70,8 @@ export function createWorld(audio, hud, callbacks) {
     world.lives -= 1;
     world.invuln = CONFIG.invulnTime; // one mistake = one life, never a chain
     world.turkey.stumble();
+    world.particles.burst(world.turkey.x, world.turkey.y - 50, 'feather', 8);
+    world.particles.burst(world.turkey.x, CONFIG.groundY, 'dust', 6);
     world.farmer.gain(CONFIG.farmerGainOnLife);
     audio.hit();
     if (world.lives <= 0 || world.farmer.caught) endRun(false);
@@ -106,6 +111,7 @@ export function createWorld(audio, hud, callbacks) {
       world.score += CONFIG.stageClearScore;
       world.bannerText = stageBanner(stage);
       world.bannerTimer = 2.2;
+      world.particles.burst(world.turkey.x, world.turkey.y - 70, 'leaf', 10);
       audio.stage();
     }
 
@@ -125,7 +131,10 @@ export function createWorld(audio, hud, callbacks) {
 
     // Move + collide.
     const t = world.turkey;
+    const wasAirborne = !t.onGround;
     t.update(dt, world.speed, input, audio);
+    if (wasAirborne && t.onGround) world.particles.burst(t.x, CONFIG.groundY, 'dust', 6);
+    world.particles.update(dt);
     world.farmer.update(dt, world.speed, t);
     const tBox = t.box();
     let clean = true;
@@ -142,6 +151,7 @@ export function createWorld(audio, hud, callbacks) {
           o.collected = true;
           world.corn += 1;
           world.score += CONFIG.cornScore;
+          world.particles.burst(o.x, CONFIG.groundY - 120, 'spark', 10);
           audio.corn();
         }
         continue;

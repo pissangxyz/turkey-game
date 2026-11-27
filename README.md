@@ -23,9 +23,9 @@ Open `game/index.html` in a desktop browser (or serve `game/` with any static se
 - **Three stages, growing harder:** Farmyard (0–500 m) → Barn (500–1000 m) → Kitchen (1000–1500 m, ovens lit, knives swinging).
 - **The farmer chases you.** Every stumble lets him gain; a clean 50 m stretch pulls you away. If he reaches you, you're caught. Hide behind hay and he stops to search — but then he's onto you.
 - **Score:** distance, corn (+50), near misses (+25), stage bonuses (+250). 3 lives.
-- **End screens:** caught or escaped, with a restart.
+- **End screens:** caught or escaped, with a restart. The escape ending now shows the forest clearing the bird ran to — fireflies, the wooden FOREST gate, the farmer still searching behind it.
 - **Sound:** all WebAudio synth — gobbles, jumps, corn dings, a caught sting and an escape fanfare. No audio files.
-- **Art:** all procedural canvas drawing — turkey, farmer, oven, knives, corn, pumpkins, dusk farm. No image files, no network requests, fully offline.
+- **Art:** all procedural canvas drawing — turkey, farmer, oven, knives, corn, pumpkins, dusk farm. No image files, no network requests, fully offline. v2 adds particles (corn sparkles, landing dust, feathers, drifting leaves), ground shadows, and fireflies.
 
 ## Structure
 
@@ -37,6 +37,7 @@ Open `game/index.html` in a desktop browser (or serve `game/` with any static se
 - `game/src/render.js` — dusk sky, parallax scenery, ground, props
 - `game/src/hud.js` — score, distance, stage, lives, farmer-danger bar
 - `game/src/world.js` — state machine, scoring, collisions, the chase rules
+- `game/src/particles.js` — corn sparkles, landing dust, feathers, drifting leaves
 - `game/src/shots.js` — deterministic `?shot=` presets for screenshots
 - `game/src/main.js` — bootstrap and game loop
 

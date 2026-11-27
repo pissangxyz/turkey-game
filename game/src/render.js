@@ -5,6 +5,7 @@ import { STAGE_ART } from './stages.js';
 import { drawTurkey } from './turkey.js';
 import { drawFarmer } from './farmer.js';
 import { drawObstacle } from './obstacles.js';
+import { drawParticles } from './particles.js';
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
@@ -230,12 +231,141 @@ export function createRenderer(canvas) {
     }
   }
 
+  // The escape ending: the turkey made it through the forest gate, so the
+  // backdrop behind the ESCAPED! panel is a forest clearing at dusk — never
+  // the kitchen the bird just fled. The farmer searches in the distance.
+  function drawForestEscape(state, time) {
+    // Deep green dusk sky with a warm low sun behind the gate.
+    const sky = ctx.createLinearGradient(0, 0, 0, GY);
+    sky.addColorStop(0, '#12351f');
+    sky.addColorStop(0.55, '#2e5d33');
+    sky.addColorStop(1, '#7a9a4a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, GY + 4);
+    const sx = W * 0.78, sy = 190;
+    const glow = ctx.createRadialGradient(sx, sy, 10, sx, sy, 260);
+    glow.addColorStop(0, 'rgba(255,220,140,0.95)');
+    glow.addColorStop(0.4, 'rgba(255,190,90,0.35)');
+    glow.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(sx - 280, sy - 280, 560, 560);
+    ctx.fillStyle = '#ffe9a8';
+    ctx.beginPath(); ctx.arc(sx, sy, 42, 0, Math.PI * 2); ctx.fill();
+    // God-ray shafts through the canopy.
+    ctx.fillStyle = 'rgba(255,230,150,0.07)';
+    for (let i = 0; i < 3; i++) {
+      const rx = 300 + i * 300;
+      ctx.beginPath();
+      ctx.moveTo(rx, 0); ctx.lineTo(rx + 90, 0); ctx.lineTo(rx + 190, GY); ctx.lineTo(rx + 40, GY);
+      ctx.closePath(); ctx.fill();
+    }
+    // Far tree line (dark green silhouettes).
+    ctx.fillStyle = '#1d4526';
+    ctx.beginPath();
+    ctx.moveTo(0, GY);
+    for (let x = 0; x <= W; x += 30) {
+      ctx.lineTo(x, GY - 150 - Math.sin(x * 0.011) * 60 - Math.sin(x * 0.004 + 2) * 40);
+    }
+    ctx.lineTo(W, GY); ctx.closePath(); ctx.fill();
+    // Near trees framing the scene at both edges.
+    drawBigTree(ctx, 70, GY, 1.25);
+    drawBigTree(ctx, W - 60, GY, 1.4);
+    drawBigTree(ctx, 220, GY, 0.8);
+    // The forest gate: two thick posts, a vine-draped arch, a wooden sign.
+    const gx = 980;
+    ctx.fillStyle = '#4a2c12';
+    ctx.fillRect(gx - 78, GY - 210, 22, 210);
+    ctx.fillRect(gx + 56, GY - 210, 22, 210);
+    ctx.fillStyle = '#5f3a16';
+    ctx.fillRect(gx - 92, GY - 226, 184, 22);
+    ctx.strokeStyle = '#3a6b1f'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(gx, GY - 226, 46, Math.PI, 0); ctx.stroke();
+    ctx.fillStyle = '#3a6b1f';
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath(); ctx.ellipse(gx - 60 + i * 30, GY - 232, 16, 9, -0.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#8a622e';
+    ctx.fillRect(gx - 52, GY - 196, 104, 34);
+    ctx.strokeStyle = '#4a2c12'; ctx.lineWidth = 3;
+    ctx.strokeRect(gx - 52, GY - 196, 104, 34);
+    ctx.fillStyle = '#ffe9c4'; ctx.font = 'bold 20px Trebuchet MS, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('FOREST', gx, GY - 172);
+    ctx.textAlign = 'left';
+    // Mossy forest floor.
+    ctx.fillStyle = '#3a5a26';
+    ctx.fillRect(0, GY, W, H - GY);
+    ctx.fillStyle = '#2a4218';
+    ctx.fillRect(0, GY, W, 6);
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    for (let i = 0; i < 30; i++) {
+      const sx2 = ((i * 173) % (W + 40)) - 20;
+      const sy2 = GY + 16 + ((i * 47) % (H - GY - 26));
+      ctx.beginPath(); ctx.ellipse(sx2, sy2, 6 + (i % 3), 3, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // Fallen leaves + grass tufts.
+    ctx.fillStyle = '#e8701a';
+    for (let i = 0; i < 16; i++) {
+      const lx = ((i * 211 + 40) % (W + 40)) - 20;
+      const ly = GY + 24 + ((i * 61) % (H - GY - 34));
+      ctx.beginPath(); ctx.ellipse(lx, ly, 7, 4, 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = '#7a9a3a'; ctx.lineWidth = 2;
+    for (let i = 0; i < 22; i++) {
+      const tx2 = ((i * 229 + 90) % (W + 60)) - 30;
+      ctx.beginPath(); ctx.moveTo(tx2, GY + 2); ctx.lineTo(tx2 - 4, GY - 10); ctx.moveTo(tx2 + 4, GY + 2); ctx.lineTo(tx2 + 8, GY - 9); ctx.stroke();
+    }
+    // Fireflies drifting in the clearing.
+    for (let i = 0; i < 14; i++) {
+      const fx = ((i * 173 + Math.sin(time * 0.7 + i * 2.1) * 40) % (W + 80) + W + 80) % (W + 80) - 40;
+      const fy = 120 + ((i * 97) % 380) + Math.sin(time * 1.1 + i) * 14;
+      const tw = 0.45 + 0.4 * Math.sin(time * 2.4 + i * 1.7);
+      ctx.fillStyle = `rgba(255,230,120,${tw})`;
+      ctx.beginPath(); ctx.arc(fx, fy, 3.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255,230,120,${tw * 0.25})`;
+      ctx.beginPath(); ctx.arc(fx, fy, 9, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawBigTree(ctx, x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.fillStyle = '#2a1c0e';
+    ctx.fillRect(-9, -190, 18, 190);
+    ctx.fillStyle = '#1d4526';
+    ctx.beginPath(); ctx.arc(0, -210, 72, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2e5d33';
+    ctx.beginPath(); ctx.arc(-38, -180, 44, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(40, -184, 46, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3a6b2a';
+    ctx.beginPath(); ctx.arc(0, -248, 40, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGroundShadow(x, w) {
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(x, GY + 10, w, 7, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
   function draw(state, time) {
+    // The escape ending gets its own scene — the forest the bird ran to.
+    if (state.mode === 'escaped') {
+      drawForestEscape(state, time);
+      drawGroundShadow(state.farmer.x(state.turkey.x), 46);
+      drawGroundShadow(state.turkey.x, 52);
+      drawFarmer(ctx, state.farmer, state.turkey.x, time);
+      drawTurkey(ctx, state.turkey, time);
+      drawParticles(ctx, state.particles, time);
+      return;
+    }
     const art = STAGE_ART[state.stageIndex];
     ctx.clearRect(0, 0, W, H);
     drawBackground(art, state.scroll, time, state.stageIndex);
     drawProps(art, state.scroll, state.stageIndex);
     drawGround(art, state.scroll, state.stageIndex);
+    // Soft shadows pin the actors to the ground (cheap depth).
+    drawGroundShadow(state.farmer.x(state.turkey.x), 46);
+    for (const o of state.obstacles) drawGroundShadow(o.x, Math.min(60, o.w / 2 + 14));
+    drawGroundShadow(state.turkey.x, 52);
     // Farmer first (behind), then obstacles, then the turkey on top.
     drawFarmer(ctx, state.farmer, state.turkey.x, time);
     for (const o of state.obstacles) drawObstacle(ctx, o, time);
@@ -243,6 +373,10 @@ export function createRenderer(canvas) {
     if (state.invuln > 0) ctx.globalAlpha = 0.45 + 0.35 * Math.sin(time * 22);
     drawTurkey(ctx, state.turkey, time);
     ctx.globalAlpha = 1;
+    drawParticles(ctx, state.particles, time);
+    // Ambient drift: leaves outdoors, fireflies in the kitchen.
+    if (state.stageIndex === 2) drawFireflies(time);
+    else drawDriftingLeaves(state.scroll, time);
     // Stage banner.
     if (state.bannerTimer > 0 && state.bannerText) {
       ctx.save();
@@ -260,6 +394,31 @@ export function createRenderer(canvas) {
       ctx.fillStyle = '#fff3dd'; ctx.font = 'bold 20px Trebuchet MS, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('HIDDEN… the farmer is searching', W / 2, 210);
       ctx.restore();
+    }
+  }
+
+  // Drifting autumn leaves outdoors — a slow mid-ground layer for depth.
+  function drawDriftingLeaves(scroll, time) {
+    for (let i = 0; i < 9; i++) {
+      const lx = ((i * 337 - scroll * 0.55 + Math.sin(time * 0.9 + i * 1.9) * 30) % (W + 120) + W + 120) % (W + 120) - 60;
+      const ly = 90 + ((i * 113) % 380) + Math.sin(time * 1.3 + i * 2.3) * 18;
+      ctx.save();
+      ctx.translate(lx, ly); ctx.rotate(Math.sin(time + i) * 0.6);
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = i % 2 ? '#e8701a' : '#d8a93c';
+      ctx.beginPath(); ctx.ellipse(0, 0, 8, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Fireflies in the kitchen's warm dark — the stage reads less flat at a glance.
+  function drawFireflies(time) {
+    for (let i = 0; i < 8; i++) {
+      const fx = ((i * 197 + Math.sin(time * 0.6 + i * 2.4) * 26) % (W + 80) + W + 80) % (W + 80) - 40;
+      const fy = 130 + ((i * 89) % 300) + Math.sin(time + i) * 12;
+      const tw = 0.3 + 0.35 * Math.sin(time * 2.2 + i * 1.9);
+      ctx.fillStyle = `rgba(255,220,120,${tw})`;
+      ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
     }
   }
 
