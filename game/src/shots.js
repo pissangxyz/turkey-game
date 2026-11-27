@@ -17,20 +17,30 @@ export function applyShotPreset(world, query) {
     world.distanceM = 120;
     world.score = 1240;
     world.corn = 3;
-    // A fence to jump right under the turkey, corn ahead, the farmer close behind.
+    // The cover: the SPOTTED! moment, everything at once. The turkey is big and
+    // centred mid-jump, the farmer close behind shouting THERE!, a fence to clear
+    // and corn ahead. scroll 400 moves the barn prop off the right edge (at
+    // scroll 0 it sat at x 296, right behind the bird) and puts a pumpkin patch
+    // under the jump instead.
+    world.scroll = 400;
+    world.turkey.x = 520;
+    world.turkey.runPhase = 0.9;
+    world.turkey.y = 595; world.turkey.vy = -200; world.turkey.onGround = false;
+    world.farmer.gap = 180; // close behind, and the THERE! bubble (farmer.x+18..110)
+    // clears the turkey's tail fan (turkey.x-51): needs gap > 161
+    world.farmer.runPhase = 1.1; // mid-stride, not standing still
+    world.farmer.shoutTimer = 1.2;
+    world.bannerText = 'SPOTTED!';
+    world.bannerTimer = 99;
     world.obstacles = [
-      spawnObstacle(world.rng, 0, 340),
-      spawnObstacle(world.rng, 0, 700),
+      spawnObstacle(world.rng, 0, 590),
+      spawnObstacle(world.rng, 0, 850),
     ];
     world.obstacles[0].kind = 'fence'; world.obstacles[0].w = 26; world.obstacles[0].h = 74;
     world.obstacles[1].kind = 'corn'; world.obstacles[1].w = 44; world.obstacles[1].h = 56; world.obstacles[1].bob = 1;
-    world.farmer.gap = 200; // clear of the barn prop behind him
-    world.farmer.runPhase = 1.1; // mid-stride, not standing still
-    world.turkey.runPhase = 0.9;
-    world.turkey.y = 595; world.turkey.vy = -200; world.turkey.onGround = false;
     // Landing dust under the jump + sparkles on the corn ahead.
-    world.particles.burst(300, 660, 'dust', 6);
-    world.particles.burst(700, 540, 'spark', 8);
+    world.particles.burst(520, 660, 'dust', 6);
+    world.particles.burst(850, 540, 'spark', 8);
     return 'play';
   }
   if (shot === 'kitchen') {
@@ -41,21 +51,29 @@ export function applyShotPreset(world, query) {
     world.score = 11840;
     world.corn = 11;
     world.speed = 560;
+    // The hide moment: the turkey crouched in a hay bale while the farmer
+    // searches — the one criterion-2 beat no earlier shot showed. The oven,
+    // the falling knife, corn and the FOREST gate stay in the same frame, so
+    // the kitchen still proves the dangers. Hay spawns in the kitchen in live
+    // play too (stage 2 rolls hay), so this is a real moment, not a set-up.
+    world.turkey.hiding = true; world.turkey.hideTimer = 99;
+    world.farmer.gap = 150;
+    world.farmer.searching = true; world.farmer.searchTimer = 99; world.farmer.shoutTimer = 0;
+    world.farmer.runPhase = 0.6;
     world.obstacles = [
+      spawnObstacle(world.rng, 2, 275),
       spawnObstacle(world.rng, 2, 600),
-      spawnObstacle(world.rng, 2, 880),
-      spawnObstacle(world.rng, 2, 1060),
+      spawnObstacle(world.rng, 2, 780),
+      spawnObstacle(world.rng, 2, 1000),
     ];
-    world.obstacles[0].kind = 'oven'; world.obstacles[0].w = 140; world.obstacles[0].h = 150;
-    world.obstacles[1].kind = 'knife'; world.obstacles[1].w = 30; world.obstacles[1].h = 96; world.obstacles[1].dropping = true; world.obstacles[1].dropY = -40;
-    world.obstacles[2].kind = 'corn'; world.obstacles[2].w = 44; world.obstacles[2].h = 56;
-    world.farmer.gap = 100;
-    world.farmer.runPhase = 1.3;
-    world.turkey.runPhase = 0.7;
-    world.turkey.sliding = true; world.turkey.slideTimer = 0.4;
-    // Corn sparkles so the pickup pops in the frame.
-    world.particles.burst(1060, 540, 'spark', 8);
-    world.bannerText = '';
+    world.obstacles[0].kind = 'hay'; world.obstacles[0].w = 84; world.obstacles[0].h = 78; // bale at 275: its bulk shows left of the bird, the bird's head peeks out right
+    world.obstacles[1].kind = 'oven'; world.obstacles[1].w = 110; world.obstacles[1].h = 135;
+    world.obstacles[2].kind = 'knife'; world.obstacles[2].w = 30; world.obstacles[2].h = 96; world.obstacles[2].dropping = true; world.obstacles[2].dropY = -40;
+    world.obstacles[3].kind = 'corn'; world.obstacles[3].w = 44; world.obstacles[3].h = 56;
+    // Corn sparkles so the pickup pops in the frame; a dust puff at the hay.
+    world.particles.burst(1000, 540, 'spark', 8);
+    world.particles.burst(300, 660, 'dust', 4);
+    world.bannerText = ''; // the HIDDEN hint carries this frame, not a banner
     world.bannerTimer = 0;
     return 'kitchen';
   }

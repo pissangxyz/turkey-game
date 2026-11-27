@@ -23,6 +23,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #2b1608; fon
 .big-btn:hover { filter: brightness(1.08); }
 .big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #a34d00; }
 .controls { font-size: 15px; color: #ffcf8a; margin-top: 18px; }
+.features { font-size: 17px; font-weight: bold; color: #ffe9c4; margin-top: 10px; max-width: 640px; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
 .tip { font-size: 15px; color: #ffe9c4; opacity: 0.9; margin-top: 4px; max-width: 560px; }
 .end-stats { display: flex; gap: 34px; margin: 14px 0 4px; background: rgba(20,10,4,0.72); border: 2px solid rgba(255,190,90,0.55); border-radius: 12px; padding: 14px 22px; }
 .end-stats > div { display: flex; flex-direction: column; gap: 2px; }

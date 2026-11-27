@@ -2,26 +2,41 @@
 // game's second health bar — hit an obstacle and he gains on you.
 import { CONFIG } from './config.js';
 
+// Search the hay: the farmer stops chasing and looks for the hidden turkey.
+export function startSearch(farmer) {
+  farmer.searching = true;
+  farmer.searchTimer = CONFIG.hideSearchTime;
+}
+
+// Spotted! The search is over — the farmer found the turkey again, shouts,
+// and closes in. The world shows the SPOTTED! banner when it sees this flag.
+export function spotTurkey(farmer) {
+  farmer.searching = false;
+  farmer.spotted = true;
+  farmer.shoutTimer = 1.2;
+  farmer.gap = Math.max(60, farmer.gap - CONFIG.hideFarmerGain);
+}
+
 export function createFarmer() {
   const f = {
     gap: CONFIG.farmerStartGap, // px behind the turkey
-    searching: false, searchTimer: 0,
+    searching: false, searchTimer: 0, spotted: false,
     runPhase: 0, shoutTimer: 0,
     update(dt, speed, turkey) {
       f.runPhase += dt * (speed / 30);
       if (f.shoutTimer > 0) f.shoutTimer -= dt;
       if (f.searching) {
         f.searchTimer -= dt;
-        if (f.searchTimer <= 0) { f.searching = false; f.gap = Math.max(60, f.gap - CONFIG.hideFarmerGain); }
+        if (f.searchTimer <= 0) spotTurkey(f);
         return;
       }
       // While the turkey hides, the farmer stops and searches the hay.
-      if (turkey.hiding) { f.searching = true; f.searchTimer = CONFIG.hideSearchTime; f.shoutTimer = 1.2; }
+      if (turkey.hiding) startSearch(f);
     },
     gain(px) { f.gap = Math.max(CONFIG.farmerCatchGap - 1, f.gap - px); },
     recover(px) { f.gap = Math.min(420, f.gap + px); },
     get caught() { return f.gap <= CONFIG.farmerCatchGap; },
-    reset() { f.gap = CONFIG.farmerStartGap; f.searching = false; f.searchTimer = 0; },
+    reset() { f.gap = CONFIG.farmerStartGap; f.searching = false; f.searchTimer = 0; f.spotted = false; },
     x(turkeyX) { return turkeyX - f.gap; },
   };
   return f;

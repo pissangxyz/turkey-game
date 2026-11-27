@@ -54,6 +54,7 @@ export function createAudio() {
   audio.corn = () => { tone(880, 0.08, 'sine', 0.09); tone(1318, 0.12, 'sine', 0.09, null, 0.07); };
   audio.hit = () => { noise(0.2, 0.16, 0, 500); tone(140, 0.25, 'sawtooth', 0.1, 60); };
   audio.nearMiss = () => tone(1500, 0.07, 'sine', 0.06, 2100);
+  audio.spotted = () => { tone(880, 0.09, 'square', 0.08, 660); tone(660, 0.14, 'square', 0.09, 440, 0.1); };
   audio.caught = () => { tone(392, 0.22, 'sawtooth', 0.1, 370); tone(311, 0.22, 'sawtooth', 0.1, 294, 0.2); tone(233, 0.5, 'sawtooth', 0.12, 110, 0.4); };
   audio.escaped = () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'triangle', 0.1, null, i * 0.13)); };
   audio.stage = () => { tone(660, 0.1, 'triangle', 0.08); tone(990, 0.16, 'triangle', 0.08, null, 0.09); };

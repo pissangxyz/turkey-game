@@ -136,6 +136,13 @@ export function createWorld(audio, hud, callbacks) {
     if (wasAirborne && t.onGround) world.particles.burst(t.x, CONFIG.groundY, 'dust', 6);
     world.particles.update(dt);
     world.farmer.update(dt, world.speed, t);
+    // Spotted! The farmer's search ended — he found the turkey again.
+    if (world.farmer.spotted) {
+      world.farmer.spotted = false;
+      world.bannerText = 'SPOTTED!';
+      world.bannerTimer = 1.2;
+      audio.spotted();
+    }
     const tBox = t.box();
     let clean = true;
     for (const o of world.obstacles) {
