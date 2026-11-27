@@ -58,6 +58,12 @@ export function drawFarmer(ctx, farmer, turkeyX, time) {
     drawFarmerHead(ctx, 2, -104, time, true);
     ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(10, -88); ctx.lineTo(26, -104); ctx.stroke(); // shading hand
+    // A "?" bubble: the search reads at a glance, even in a small frame.
+    ctx.fillStyle = '#fff3dd';
+    ctx.strokeStyle = '#2b1608'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(18, -152, 36, 34, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2b1608'; ctx.font = 'bold 22px Trebuchet MS, sans-serif';
+    ctx.fillText('?', 30, -126);
     ctx.restore();
     return;
   }

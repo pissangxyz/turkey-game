@@ -56,8 +56,16 @@ export function applyShotPreset(world, query) {
     // the falling knife, corn and the FOREST gate stay in the same frame, so
     // the kitchen still proves the dangers. Hay spawns in the kitchen in live
     // play too (stage 2 rolls hay), so this is a real moment, not a set-up.
+    // The bird tucks at the bale's left edge (x 270 vs the bale at 275) so,
+    // with the bale drawn in front of it, only its head and tail fan peek
+    // out. The farmer stops right at the bale (gap 60 — the catch gap is 46,
+    // so he is close but has not caught the bird) and searches it. Scroll 200
+    // slides the window prop off the left edge, so the farmer stands on open
+    // floor instead of reading as a face in the window.
+    world.scroll = 200;
+    world.turkey.x = 270;
     world.turkey.hiding = true; world.turkey.hideTimer = 99;
-    world.farmer.gap = 150;
+    world.farmer.gap = 60;
     world.farmer.searching = true; world.farmer.searchTimer = 99; world.farmer.shoutTimer = 0;
     world.farmer.runPhase = 0.6;
     world.obstacles = [

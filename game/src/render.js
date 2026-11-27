@@ -122,6 +122,23 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.moveTo(lx - 34, ly - 20); ctx.lineTo(lx + 34, ly - 20); ctx.lineTo(lx + 18, ly + 8); ctx.lineTo(lx - 18, ly + 8); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#fff3c4';
     ctx.beginPath(); ctx.arc(lx, ly + 12, 14, 0, Math.PI * 2); ctx.fill();
+    // Wall shelf with plates and cups — fills the bare band between the
+    // window and the floor so the kitchen reads denser at a glance.
+    ctx.fillStyle = '#5f3a16';
+    ctx.fillRect(380, 396, 500, 10);
+    ctx.fillStyle = '#4a2c12';
+    ctx.fillRect(400, 406, 8, 26); ctx.fillRect(852, 406, 8, 26);
+    for (let i = 0; i < 3; i++) {
+      const px = 450 + i * 110;
+      ctx.fillStyle = '#fff3dd';
+      ctx.beginPath(); ctx.arc(px, 374, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#c96f3f';
+      ctx.beginPath(); ctx.arc(px, 374, 10, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#c0392b';
+    ctx.fillRect(790, 356, 22, 40);
+    ctx.fillStyle = '#2e4a7a';
+    ctx.fillRect(828, 360, 20, 36);
   }
 
   function drawTree(ctx, x, y, art) {
@@ -368,17 +385,30 @@ export function createRenderer(canvas) {
     drawGroundShadow(state.turkey.x, 52);
     // Farmer first (behind), then obstacles, then the turkey on top.
     drawFarmer(ctx, state.farmer, state.turkey.x, time);
-    for (const o of state.obstacles) drawObstacle(ctx, o, time);
-    // Brief blink while the post-hit grace is active.
-    if (state.invuln > 0) ctx.globalAlpha = 0.45 + 0.35 * Math.sin(time * 22);
-    drawTurkey(ctx, state.turkey, time);
-    ctx.globalAlpha = 1;
+    // Hiding behind hay: the bale is drawn over the crouched bird, so only
+    // the head and tail fan peek out — the hide reads in the frame itself,
+    // instead of the bird standing fully visible beside the bale.
+    if (state.turkey.hiding) {
+      for (const o of state.obstacles) if (o.kind !== 'hay') drawObstacle(ctx, o, time);
+      if (state.invuln > 0) ctx.globalAlpha = 0.45 + 0.35 * Math.sin(time * 22);
+      drawTurkey(ctx, state.turkey, time);
+      ctx.globalAlpha = 1;
+      for (const o of state.obstacles) if (o.kind === 'hay') drawObstacle(ctx, o, time);
+    } else {
+      for (const o of state.obstacles) drawObstacle(ctx, o, time);
+      // Brief blink while the post-hit grace is active.
+      if (state.invuln > 0) ctx.globalAlpha = 0.45 + 0.35 * Math.sin(time * 22);
+      drawTurkey(ctx, state.turkey, time);
+      ctx.globalAlpha = 1;
+    }
     drawParticles(ctx, state.particles, time);
     // Ambient drift: leaves outdoors, fireflies in the kitchen.
     if (state.stageIndex === 2) drawFireflies(time);
     else drawDriftingLeaves(state.scroll, time);
-    // Stage banner.
-    if (state.bannerTimer > 0 && state.bannerText) {
+    // Stage banner — never on the title screen: reset() arms it, and a shot
+    // taken right after reset would otherwise show the ghost "FARMYARD — run!"
+    // line over the title art.
+    if (state.mode !== 'title' && state.bannerTimer > 0 && state.bannerText) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, state.bannerTimer);
       ctx.fillStyle = '#fff3dd';

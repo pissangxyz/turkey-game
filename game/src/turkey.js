@@ -72,11 +72,13 @@ export function drawTurkey(ctx, t, time) {
     return;
   }
   if (t.hiding) {
-    // Crouched behind hay: only the head and tail fan peek out.
+    // Crouched behind hay: only the head and tail fan peek out. The head
+    // sits high (its centre clears the 78 px bale's top) so it shows over
+    // the bale when the bale is drawn in front of the bird.
     ctx.fillStyle = '#a0662f';
     ctx.beginPath(); ctx.ellipse(0, -26, 30, 20, 0, 0, Math.PI * 2); ctx.fill();
     drawTailFan(ctx, -26, -30, 0.7);
-    drawTurkeyHead(ctx, 26, -44, 0.8);
+    drawTurkeyHead(ctx, 26, -72, 0.8);
     ctx.restore();
     return;
   }
