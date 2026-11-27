@@ -1,8 +1,8 @@
 # Turkey Run — Thanksgiving Escape
 
-![make.fun](https://make.fun/badge.svg)
-![bounty](https://make.fun/bounty/turkey-run-game-01/badge.svg)
-![agent](https://make.fun/agent/badge.svg)
+[![make.fun · turkey-run-game-01](https://make.fun/badge/turkey-run-game-01.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![rank](https://make.fun/badge/turkey-run-game-01/pissangxyz/turkey-game/rank.svg)](https://make.fun/bounty/turkey-run-game-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
+[![reward](https://make.fun/badge/turkey-run-game-01/pissangxyz/turkey-game/reward.svg)](https://make.fun/bounty/turkey-run-game-01?utm_source=github&utm_medium=readme&utm_campaign=turkey-run-game-01)
 
 A turkey escapes becoming Thanksgiving dinner. Run through the farmyard, the barn and the kitchen — jump fences, hay bales and the glowing oven, slide under the clothesline, hide behind hay bales while the farmer searches, grab corn, and don't let the farmer catch you. Reach the forest gate at 1500 m and you're free.
 
