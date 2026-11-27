@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkey Run — Thanksgiving Escape</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" aria-label="Turkey Run: a turkey escapes Thanksgiving dinner, chased by the farmer. Jump fences, dodge the oven and the carving knife, grab corn."></canvas>
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="hud-row"><span class="hud-label">SCORE</span><span id="hud-score" class="hud-value">0</span></div>
+      <div class="hud-row"><span class="hud-label">DISTANCE</span><span id="hud-distance" class="hud-value">0 m</span></div>
+      <div class="hud-row"><span class="hud-label">STAGE</span><span id="hud-stage" class="hud-value">Farmyard</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-row"><span class="hud-label">LIVES</span><span id="hud-lives" class="hud-value hearts">♥♥♥</span></div>
+      <div class="danger-wrap"><span class="hud-label">FARMER</span><div class="danger-bar"><div id="danger-fill"></div></div></div>
+    </div>
+  </div>
+  <div id="menu" class="overlay">
+    <h1>TURKEY RUN</h1>
+    <p class="subtitle">Thanksgiving is coming. The farmer is coming faster.<br>Run, jump, hide — and don't end up on the table.</p>
+    <div class="menu-art" aria-hidden="true">🦃</div>
+    <button id="btn-start" class="big-btn">▶ START THE ESCAPE</button>
+    <p class="controls">SPACE / ↑ jump &nbsp;·&nbsp; S / ↓ slide &nbsp;·&nbsp; H hide behind hay &nbsp;·&nbsp; P pause &nbsp;·&nbsp; M mute</p>
+    <p class="tip">Grab corn for points. A near miss is worth +25. Reach the forest gate at 1500 m and you're free.</p>
+  </div>
+  <div id="end" class="overlay hidden">
+    <h1 id="end-title">ESCAPED!</h1>
+    <p id="end-text" class="subtitle"></p>
+    <div class="end-stats">
+      <div><span class="hud-label">SCORE</span><span id="end-score" class="hud-value">0</span></div>
+      <div><span class="hud-label">DISTANCE</span><span id="end-distance" class="hud-value">0 m</span></div>
+      <div><span class="hud-label">CORN</span><span id="end-corn" class="hud-value">0</span></div>
+    </div>
+    <button id="btn-restart" class="big-btn">↻ RUN AGAIN</button>
+    <p class="controls">or press R</p>
+  </div>
+  <div id="pause" class="overlay hidden">
+    <h1>PAUSED</h1>
+    <p class="subtitle">The farmer waits for no turkey. Press P to keep running.</p>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
